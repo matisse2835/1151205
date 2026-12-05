@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10283f">
+<title>日出日落觀測｜戶外安全儀表板</title>
+<style>
+:root{--navy:#10283f;--navy2:#193d59;--ink:#182b3a;--muted:#6b7b88;--line:#e3eaf0;--paper:#f4f7fa;--white:#fff;--gold:#f4b85b;--coral:#ef8d69;--green:#23866a;--red:#c74e4e;--blue:#4e83b5;--shadow:0 12px 32px rgba(19,43,63,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;line-height:1.55}
+header{background:linear-gradient(125deg,#10283f,#245575);color:#fff;padding:30px 22px 76px}
+.wrap{max-width:1120px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-size:13px;letter-spacing:.16em;font-weight:800;color:#c9dbe8}.live{font-size:12px;color:#d6e5ee;border:1px solid #ffffff40;border-radius:30px;padding:6px 11px}
+h1{font-size:clamp(27px,4vw,42px);line-height:1.2;margin:28px 0 8px}.lead{color:#d5e3ec;max-width:700px;margin:0}
+main{max-width:1120px;margin:-48px auto 60px;padding:0 20px}.panel,.card{background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.controls{padding:20px;display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:14px;align-items:end}
+label{display:block;font-size:12px;font-weight:750;color:#536675;margin-bottom:6px}
+input,select,button{font:inherit}input,select{width:100%;padding:11px 12px;border:1px solid #d5dfe7;border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+button{border:0;border-radius:10px;padding:11px 17px;min-height:44px;font-weight:750;cursor:pointer;transition:.18s}
+button:hover{transform:translateY(-1px)}.primary{background:var(--gold);color:#38270e}.secondary{background:#eaf1f6;color:#25445c}.darkbtn{background:var(--navy);color:#fff}
+.status{margin:14px 2px 0;color:var(--muted);font-size:13px;min-height:22px}.status.error{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:18px}
+.card{padding:20px}.sun-card{grid-column:span 6;overflow:hidden;position:relative;color:#fff;min-height:205px}
+.sunrise{background:linear-gradient(135deg,#264c68,#547f91)}.sunset{background:linear-gradient(135deg,#5a4355,#bd795e)}
+.sun-card:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff35;border-radius:50%;right:-35px;top:45px;box-shadow:0 0 0 22px #ffffff0c,0 0 0 46px #ffffff08}
+.sun-head{display:flex;justify-content:space-between;align-items:center;color:#e7eff4;font-size:13px}.sun-icon{font-size:27px}.time{font-size:clamp(34px,5vw,48px);font-weight:800;letter-spacing:.02em;margin:14px 0 2px}.sub{font-size:13px;color:#e1eaf0}.az{margin-top:13px;font-size:13px;color:#fff}
+.section-title{font-size:17px;margin:0 0 14px}.info{grid-column:span 7}.check{grid-column:span 5}.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{padding:13px;background:#f5f8fa;border:1px solid #e8eef2;border-radius:12px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:17px;margin-top:5px}
+.tip{background:#fff8eb;border:1px solid #f4e2bd;color:#75521c;padding:13px;border-radius:12px;font-size:13px;margin-top:13px}
+.checklist{display:grid;gap:10px}.checkrow{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#435563}.checkrow input{width:17px;min-height:17px;margin:2px 0 0;accent-color:var(--green)}
+.progress{height:7px;background:#e9eef2;border-radius:10px;overflow:hidden;margin:8px 0 14px}.bar{height:100%;background:var(--green);width:0;transition:.2s}
+.full{grid-column:span 12}.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.note{font-size:12px;color:var(--muted);margin-top:10px}
+.api{display:grid;grid-template-columns:1.5fr 1fr auto;gap:10px;align-items:end}.api input{font-size:13px}.footer{color:#778692;text-align:center;font-size:12px;padding:24px}
+.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#eaf4ef;color:#267653;font-size:11px;font-weight:750}
+.azcompass{width:100%;max-width:300px;margin:8px auto 0;display:block}
+@media(max-width:760px){.controls{grid-template-columns:1fr 1fr}.controls .wide{grid-column:span 2}.sun-card{grid-column:span 12}.info,.check{grid-column:span 12}.formgrid{grid-template-columns:1fr 1fr}.api{grid-template-columns:1fr}.metric-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.controls{grid-template-columns:1fr}.controls .wide{grid-column:auto}.formgrid{grid-template-columns:1fr}.metric-grid{grid-template-columns:1fr 1fr}main{padding:0 12px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div class="brand">SUNRISE · SUNSET OBSERVER</div><div class="live">中央氣象署資料整合工具</div></div>
+  <h1>日出日落觀測<br>戶外安全儀表板</h1>
+  <p class="lead">查詢日出、日落時間與方位，規劃抵達時間，並在出發前完成天氣及安全檢查。</p>
+</div></header>
+<main>
+  <section class="panel" style="padding:0">
+    <div class="controls">
+      <div><label for="county">觀測縣市</label><select id="county"><option value="臺北市">臺北市</option></select></div>
+      <div><label for="date">觀測日期</label><input id="date" type="date"></div>
+      <div class="wide"><label for="arrival">預計觀測類型</label><select id="arrival"><option value="sunrise">日出觀測（建議提前 30–45 分鐘）</option><option value="sunset">日落觀測（建議提前 30–60 分鐘）</option></select></div>
+      <button class="primary" id="queryBtn">查詢資料</button>
+    </div>
+    <div class="status" id="status" style="padding:0 20px 12px">請先設定 API 授權碼，再查詢中央氣象署資料。</div>
+  </section>
+
+  <div class="grid">
+    <section class="card sun-card sunrise">
+      <div class="sun-head"><span>☀ 日出 SUNRISE</span><span class="sun-icon">🌅</span></div>
+      <div class="time" id="sunrise">--:--</div>
+      <div class="sub" id="sunriseDate">等待查詢日期資料</div>
+      <div class="az" id="sunriseAz">日出方位角：--°</div>
+    </section>
+    <section class="card sun-card sunset">
+      <div class="sun-head"><span>☀ 日落 SUNSET</span><span class="sun-icon">🌇</span></div>
+      <div class="time" id="sunset">--:--</div>
+      <div class="sub" id="sunsetDate">等待查詢日期資料</div>
+      <div class="az" id="sunsetAz">日落方位角：--°</div>
+    </section>
+
+    <section class="card info">
+      <h2 class="section-title">太陽觀測資訊</h2>
+      <div class="metric-grid">
+        <div class="metric"><small>民用曙光始</small><strong id="dawn">--:--</strong></div>
+        <div class="metric"><small>太陽過中天</small><strong id="transit">--:--</strong></div>
+        <div class="metric"><small>民用暮光終</small><strong id="dusk">--:--</strong></div>
+        <div class="metric"><small>過中天仰角</small><strong id="altitude">--°</strong></div>
+        <div class="metric"><small>觀測縣市</small><strong id="place">臺北市</strong></div>
+        <div class="metric"><small>資料日期</small><strong id="dataDate">--</strong></div>
+      </div>
+      <div class="tip">方位角以正北方 0° 為起點，順時針增加：90° 東、180° 南、270° 西。方位角可協助尋找觀測方向，但實際視野仍會受到地形與建物遮擋影響。</div>
+      <svg class="azcompass" viewBox="0 0 300 150" role="img" aria-label="方位角指南針示意">
+        <circle cx="150" cy="75" r="58" fill="#f7fafc" stroke="#cdd9e2" stroke-width="2"/>
+        <path d="M150 12 L141 32 L150 27 L159 32Z" fill="#23866a"/>
+        <path d="M150 138 L141 118 L150 123 L159 118Z" fill="#78909f"/>
+        <path d="M87 75 L107 66 L102 75 L107 84Z M213 75 L193 66 L198 75 L193 84Z" fill="#78909f"/>
+        <text x="150" y="10" text-anchor="middle" font-size="11" fill="#23866a">北 0°</text>
+        <text x="230" y="79" font-size="11" fill="#526575">東 90°</text>
+        <text x="150" y="149" text-anchor="middle" font-size="11" fill="#526575">南 180°</text>
+        <text x="12" y="79" font-size="11" fill="#526575">西 270°</text>
+        <text x="150" y="79" text-anchor="middle" font-size="11" fill="#526575">方位參考</text>
+      </svg>
+    </section>
+
+    <section class="card check">
+      <h2 class="section-title">出發前安全檢查</h2>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#6b7b88"><span>完成進度</span><strong id="progressText">0 / 10</strong></div>
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+      <div class="checklist" id="checklist"></div>
+    </section>
+
+    <section class="card full">
+      <h2 class="section-title">戶外天氣與環境評估</h2>
+      <p class="note" style="margin:0 0 14px">本頁的日出日落 API 不包含即時天氣。請依氣象署最新預報或現場狀況填寫，下方會提供簡易提醒；此評估不是官方預報或安全保證。</p>
+      <div class="formgrid">
+        <div><label for="cloud">雲量／天空狀況</label><select id="cloud"><option value="">尚未確認</option><option value="clear">晴朗／少雲</option><option value="partly">多雲</option><option value="overcast">陰天／厚雲</option></select></div>
+        <div><label for="rain">降雨狀況</label><select id="rain"><option value="">尚未確認</option><option value="none">無降雨預期</option><option value="chance">可能降雨</option><option value="rain">正在降雨／大雨</option></select></div>
+        <div><label for="wind">風勢</label><select id="wind"><option value="">尚未確認</option><option value="calm">微風</option><option value="strong">強風／陣風</option></select></div>
+        <div><label for="visibility">能見度</label><select id="visibility"><option value="">尚未確認</option><option value="good">良好</option><option value="poor">霧／低能見度</option></select></div>
+      </div>
+      <div class="tip" id="weatherAdvice" aria-live="polite">填寫天氣狀況後，這裡會顯示觀測提醒。出發前仍應查看中央氣象署警特報及所在地即時天氣。</div>
+    </section>
+
+    <section class="card full">
+      <h2 class="section-title">建議觀測時程</h2>
+      <div class="metric-grid">
+        <div class="metric"><small>建議抵達時間</small><strong id="recommended">--:--</strong></div>
+        <div class="metric"><small>觀測方向</small><strong id="direction">等待方位資料</strong></div>
+        <div class="metric"><small>建議離場提醒</small><strong id="leave">留意天色</strong></div>
+      </div>
+      <p class="note">日出前與日落後光線不足，請預先規劃交通及返程。山區、海岸、懸崖及未開放步道應遵守現場管制，不要為拍照跨越護欄。</p>
+    </section>
+
+    <section class="card full">
+      <h2 class="section-title">API 連線設定</h2>
+      <div class="api">
+        <div><label for="apiUrl">資料 API 網址</label><input id="apiUrl" type="url" value="https://opendata.cwa.gov.tw/api/v1/rest/datastore/A-B0062-001" spellcheck="false"></div>
+        <div><label for="token">Authorization 授權碼</label><input id="token" type="password" placeholder="請貼上自己的授權碼" autocomplete="off"></div>
+        <button class="darkbtn" id="saveToken">套用授權碼</button>
+      </div>
+      <p class="note">純前端版本會由瀏覽器直接呼叫 API。授權碼不會寫入本檔案或儲存到瀏覽器；請勿把含有個人授權碼的 HTML 公開分享。若遇到 CORS 跨來源限制，需由 API 服務端允許來源或改用後端代理。</p>
+    </section>
+  </div>
+  <div class="footer">資料來源：交通部中央氣象署開放資料平台｜日出日沒時刻 A-B0062-001<br>本工具供行程規劃參考，天氣與戶外安全請以官方即時資訊及現場公告為準。</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const checklistItems = [
+"確認日出／日落時間及觀測方位",
+"查看所在地天氣預報與天氣警特報",
+"確認雲量、能見度及降雨狀況",
+"查看紫外線、氣溫及風勢資訊",
+"準備飲用水與合適衣物",
+"攜帶手機、行動電源及照明設備",
+"確認交通方式、停車位置與返程路線",
+"確認觀測地點開放時間及安全限制",
+"避開懸崖、危險海岸及未開放步道",
+"告知親友行程與預計返家時間"
+];
+let apiToken = "";
+let currentRecord = null;
+function localDate(d=new Date()){const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)}
+$("date").value=localDate();
+$("checklist").innerHTML=checklistItems.map((t,i)=>`<label class="checkrow"><input type="checkbox" class="task"><span>${t}</span></label>`).join("");
+function updateProgress(){const n=document.querySelectorAll(".task:checked").length;$("progressText").textContent=`${n} / ${checklistItems.length}`;$("progressBar").style.width=(n/checklistItems.length*100)+"%"}
+$("checklist").addEventListener("change",updateProgress);
+function setStatus(msg,error=false){$("status").textContent=msg;$("status").className="status"+(error?" error":"")}
+function fmt(v){if(v===undefined||v===null||v==="")return"--:--";return String(v).replace(/:\d{2}$/,"") || String(v)}
+function azDirection(deg){if(deg===undefined||deg===null||deg==="")return"方位未知";const n=Number(deg);if(!Number.isFinite(n))return"方位未知";const dirs=["北","東北","東","東南","南","西南","西","西北"];return dirs[Math.round(((n%360)+360)%360/45)%8]+`（${n}°）`}
+function getVal(o,keys){for(const k of keys){if(o&&o[k]!==undefined&&o[k]!==null)return o[k]}return ""}
+function normalizeRecords(json){
+ const out=[];
+ function walk(node,county="",date=""){
+  if(!node||typeof node!=="object")return;
+  if(Array.isArray(node)){node.forEach(x=>walk(x,county,date));return}
+  const c=getVal(node,["CountyName","countyName","locationName","LocationName"])||county;
+  const d=getVal(node,["Date","date"])||date;
+  const sunrise=getVal(node,["SunRiseTime","sunRiseTime"]);
+  if(sunrise){out.push({county:c,date:d,sunrise,sunriseAz:getVal(node,["SunRiseAZ","sunRiseAZ"]),sunset:getVal(node,["SunSetTime","sunSetTime"]),sunsetAz:getVal(node,["SunSetAZ","sunSetAZ"]),dawn:getVal(node,["BeginCivilTwilightTime","beginCivilTwilightTime"]),dusk:getVal(node,["EndCivilTwilightTime","endCivilTwilightTime"]),transit:getVal(node,["SunTransitTime","sunTransitTime"]),altitude:getVal(node,["SunTransitAlt","sunTransitAlt"])});}
+  for(const [k,v] of Object.entries(node)){
+   if(v&&typeof v==="object")walk(v,c,d);
+  }
+ }
+ walk(json);
+ const seen=new Set();return out.filter(r=>{const k=[r.county,r.date,r.sunrise].join("|");if(seen.has(k))return false;seen.add(k);return true});
+}
+function renderRecord(r){
+ currentRecord=r;
+ $("sunrise").textContent=fmt(r.sunrise);$("sunset").textContent=fmt(r.sunset);
+ $("sunriseDate").textContent=r.date||$("date").value;$("sunsetDate").textContent=r.date||$("date").value;
+ $("sunriseAz").textContent="日出方位角："+(r.sunriseAz!==""?r.sunriseAz+"°":"未提供");
+ $("sunsetAz").textContent="日落方位角："+(r.sunsetAz!==""?r.sunsetAz+"°":"未提供");
+ $("dawn").textContent=fmt(r.dawn);$("dusk").textContent=fmt(r.dusk);$("transit").textContent=fmt(r.transit);
+ $("altitude").textContent=r.altitude!==""?r.altitude+"°":"--°";
+ $("place").textContent=r.county||$("county").value;$("dataDate").textContent=r.date||"--";
+ updateSchedule();
+}
+function updateSchedule(){
+ if(!currentRecord)return;
+ const type=$("arrival").value, base=type==="sunrise"?currentRecord.sunrise:currentRecord.sunset;
+ if(!base){$("recommended").textContent="--:--";return}
+ const [h,m]=String(base).split(":").map(Number);const mins=h*60+m-(type==="sunrise"?40:45);
+ const hh=((Math.floor(mins/60)%24)+24)%24,mm=((mins%60)+60)%60;
+ $("recommended").textContent=String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0");
+ const az=type==="sunrise"?currentRecord.sunriseAz:currentRecord.sunsetAz;
+ $("direction").textContent=azDirection(az);
+ $("leave").textContent=type==="sunrise"?"日出後依行程返程":"日落後預留照明與返程時間";
+}
+function extractCountyNames(records){return [...new Set(records.map(r=>r.county).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant"))}
+async function fetchData(){
+ const token=apiToken.trim(),url=$("apiUrl").value.trim();
+ if(!token){setStatus("請輸入中央氣象署 API Authorization 授權碼。",true);return}
+ if(!url){setStatus("請輸入 API 網址。",true);return}
+ setStatus("正在連線並讀取日出日沒資料……");
+ $("queryBtn").disabled=true;
+ try{
+  const endpoint=new URL(url);endpoint.searchParams.set("Authorization",token);
+  const res=await fetch(endpoint.toString(),{headers:{"Accept":"application/json"}});
+  if(!res.ok)throw new Error(`API 回應錯誤：HTTP ${res.status}`);
+  const json=await res.json();
+  if(json.success==="false"||json.success===false)throw new Error(json.message||"API 回傳失敗，請檢查授權碼。");
+  const records=normalizeRecords(json);
+  if(!records.length)throw new Error("已連線，但找不到日出日沒欄位。請確認 API 網址及資料格式。");
+  const counties=extractCountyNames(records);
+  const previous=$("county").value;
+  $("county").innerHTML=counties.map(c=>`<option value="${c.replaceAll('"','&quot;')}">${c}</option>`).join("");
+  $("county").value=counties.includes(previous)?previous:(counties.includes("臺北市")?"臺北市":counties[0]);
+  const targetDate=$("date").value;
+  const matches=records.filter(r=>r.county===$("county").value);
+  const found=matches.find(r=>String(r.date).slice(0,10)===targetDate)||matches.find(r=>String(r.date).replaceAll("/","-")===targetDate);
+  if(!found)throw new Error(`已取得資料，但 ${$("county").value} 沒有 ${targetDate} 的紀錄。請選擇資料集提供的日期。`);
+  renderRecord(found);
+  setStatus(`資料載入成功：${found.county}｜${found.date}。共讀取 ${records.length} 筆日出日沒紀錄。`);
+  window.sunRecords=records;
+ }catch(e){
+  const msg=e instanceof TypeError?"無法連線。可能是網路問題或瀏覽器 CORS 跨來源限制；請確認 API 是否允許瀏覽器來源。":e.message;
+  setStatus(msg,true);
+ }finally{$("queryBtn").disabled=false}
+}
+$("queryBtn").addEventListener("click",fetchData);
+$("saveToken").addEventListener("click",()=>{apiToken=$("token").value;setStatus(apiToken?"授權碼已套用於本次頁面工作階段，尚未送出查詢。":"請輸入授權碼。",!apiToken)});
+$("county").addEventListener("change",()=>{if(window.sunRecords){const r=window.sunRecords.find(x=>x.county===$("county").value&&String(x.date).slice(0,10)===$("date").value);if(r)renderRecord(r);else setStatus("此縣市沒有所選日期的資料，請更換日期。",true)}});
+$("date").addEventListener("change",()=>{if(window.sunRecords){const r=window.sunRecords.find(x=>x.county===$("county").value&&String(x.date).slice(0,10)===$("date").value);if(r){renderRecord(r);setStatus("已切換至所選日期。")}else setStatus("此日期沒有資料，請選擇資料集涵蓋的日期。",true)}});
+$("arrival").addEventListener("change",updateSchedule);
+["cloud","rain","wind","visibility"].forEach(id=>$(id).addEventListener("change",weatherAdvice));
+function weatherAdvice(){
+ const c=$("cloud").value,r=$("rain").value,w=$("wind").value,v=$("visibility").value;
+ let notes=[];
+ if(c==="clear")notes.push("天空較晴朗，仍需確認觀測方向的地平線是否被遮擋。");
+ if(c==="partly")notes.push("多雲可能造成太陽間歇被遮蔽。");
+ if(c==="overcast")notes.push("厚雲可能遮住太陽圓面，觀測成功率較低。");
+ if(r==="chance")notes.push("可能降雨，攜帶雨具並留意最新預報。");
+ if(r==="rain")notes.push("目前有雨或大雨，建議暫緩戶外觀測。");
+ if(w==="strong")notes.push("強風或陣風時，避免海岸、高處及暴露地形。");
+ if(v==="poor")notes.push("霧或低能見度會影響觀賞與交通安全。");
+ if(!notes.length)notes.push("請補充雲量、降雨、風勢與能見度；資料未填寫不代表天氣安全。");
+ $("weatherAdvice").textContent=notes.join(" ");
+}
+</script>
+</body>
+</html>
